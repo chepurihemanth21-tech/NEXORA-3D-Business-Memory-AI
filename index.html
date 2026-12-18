@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXORA 3D - Business Memory AI</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #080d1b;
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  padding: 22px 7%;
+  border-bottom: 1px solid #26334c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 27px;
+  color: #45caff;
+  font-weight: bold;
+}
+
+main {
+  padding: 45px 7%;
+}
+
+h1 {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #9aabc5;
+  margin-bottom: 30px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.card, .chat {
+  background: #121d32;
+  border: 1px solid #263b5b;
+  border-radius: 14px;
+  padding: 25px;
+}
+
+.card h3 {
+  color: #45caff;
+  margin-bottom: 12px;
+}
+
+.card p {
+  color: #aab8ce;
+}
+
+.chat {
+  margin-bottom: 25px;
+}
+
+.chat h2 {
+  margin-bottom: 18px;
+}
+
+input {
+  width: 80%;
+  padding: 15px;
+  border-radius: 8px;
+  border: 1px solid #354967;
+  background: #080d1b;
+  color: white;
+  margin-bottom: 10px;
+}
+
+button {
+  padding: 15px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #159fdb;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#response, #memoryList {
+  margin-top: 20px;
+  color: #45caff;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #7788a5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">NEXORA 3D</div>
+  <div>BUSINESS MEMORY AI</div>
+</header>
+
+<main>
+
+<h1>Welcome to NEXORA 3D 🚀</h1>
+<p class="subtitle">
+Your AI business companion that remembers customer conversations and helps teams make smarter decisions.
+</p>
+
+<div class="cards">
+
+  <div class="card">
+    <h3>🧠 Smart Memory</h3>
+    <p>Remember important customer conversations and business details.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Customer Insights</h3>
+    <p>Recall customer needs, questions and previous discussions.</p>
+  </div>
+
+  <div class="card">
+    <h3>📈 Follow-up Support</h3>
+    <p>Use past conversations to prepare more personalized follow-ups.</p>
+  </div>
+
+</div>
+
+<div class="chat">
+  <h2>💬 Ask NEXORA</h2>
+
+  <input id="question" type="text"
+  placeholder="Enter a customer conversation or ask about a customer...">
+
+  <button onclick="askNexora()">Ask NEXORA</button>
+
+  <p id="response"></p>
+</div>
+
+<div class="chat">
+  <h2>🧠 Business Memory Dashboard</h2>
+
+  <p style="color:#9aabc5;">
+  View the business information NEXORA remembers.
+  </p>
+
+  <button onclick="loadMemory()">View Memories</button>
+
+  <div id="memoryList">
+  Click the button to view saved memories.
+  </div>
+</div>
+
+</main>
+
+<footer>
+NEXORA 3D | Powered by Hindsight Memory
+</footer>
+
+<script>
+
+async function askNexora() {
+  const question = document.getElementById("question").value;
+  const response = document.getElementById("response");
+
+  if (question.trim() === "") {
+    alert("Please enter a message!");
+    return;
+  }
+
+  response.innerText = "NEXORA is thinking...";
+
+  try {
+    const result = await fetch("http://127.0.0.1:5000/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ question: question })
+    });
+
+    const data = await result.json();
+    response.innerText = data.answer;
+
+  } catch (error) {
+    response.innerText = "Unable to connect to NEXORA backend.";
+  }
+}
+
+async function loadMemory() {
+  const memoryList = document.getElementById("memoryList");
+
+  memoryList.innerText = "Loading memories...";
+
+  try {
+    const result = await fetch("http://127.0.0.1:5000/memory");
+    const data = await result.json();
+
+    if (!result.ok) {
+      throw new Error("Unable to load memories");
+    }
+
+    if (!data.memories || data.memories.length === 0) {
+      memoryList.innerText = "No memories found yet.";
+      return;
+    }
+
+    memoryList.innerHTML = "";
+
+    data.memories.forEach((memory, index) => {
+      const item = document.createElement("p");
+      item.style.cssText =
+        "background:#080d1b;padding:15px;margin-top:10px;border-radius:8px;color:#aab8ce;";
+      item.textContent = "Memory " + (index + 1) + ": " + memory;
+      memoryList.appendChild(item);
+    });
+
+  } catch (error) {
+    memoryList.innerText = "Unable to load memories. Check the backend.";
+  }
+}
+
+</script>
+
+</body>
+</html>

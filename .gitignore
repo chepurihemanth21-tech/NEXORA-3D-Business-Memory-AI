@@ -1,0 +1,8 @@
+.env
+__pycache__/
+hindsight-env/
+venv/
+.venv/
+*_backup*
+__pycache__/
+*.pyc
